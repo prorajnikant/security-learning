@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Security · Advanced Track</title>
+  <style>
+    :root {
+      --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235; --border: #1e2d45;
+      --accent: #ff4d6a; --text: #e2e8f0; --muted: #7a8aa0;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2.5rem;
+      background: rgba(10,14,26,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { font-size: 1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-brand span { color: #00d97e; }
+    .nav-back {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--muted); text-decoration: none; font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text); }
+
+    .hero {
+      padding: 9rem 2rem 5rem; text-align: center; position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255,77,106,0.08) 0%, transparent 60%);
+    }
+    .level-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(255,77,106,0.1); border: 1px solid rgba(255,77,106,0.3);
+      color: var(--accent); padding: 0.3rem 1rem; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; max-width: 750px;
+      margin: 0 auto 1.25rem;
+    }
+    .hero-desc { color: var(--muted); font-size: 1.05rem; max-width: 580px; margin: 0 auto 2.5rem; }
+    .hero-stats { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-n { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .stat-l { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+    .track-intro {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.75rem 2rem; margin-bottom: 3.5rem;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;
+    }
+    .intro-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+    .intro-val { font-weight: 600; font-size: 0.95rem; }
+
+    .module { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .module-header {
+      background: var(--surface); padding: 1.25rem 1.75rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .module-num {
+      width: 2.2rem; height: 2.2rem; border-radius: 8px;
+      background: rgba(255,77,106,0.12); border: 1px solid rgba(255,77,106,0.25);
+      color: var(--accent); font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .module-meta { flex: 1; }
+    .module-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.1rem; }
+    .module-theme { color: var(--muted); font-size: 0.82rem; }
+    .module-week {
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 0.2rem 0.65rem; border-radius: 6px;
+      color: var(--muted); font-size: 0.75rem; white-space: nowrap;
+    }
+    .module-body { padding: 1.5rem 1.75rem; }
+    .topics-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem;
+    }
+    .topics { list-style: none; margin-bottom: 1.5rem; }
+    .topics li {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      color: var(--text); font-size: 0.9rem; padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .topics li:last-child { border-bottom: none; }
+    .topics li::before { content: '—'; color: var(--muted); flex-shrink: 0; margin-top: 0.05rem; }
+    .lab-box {
+      background: rgba(255,77,106,0.04); border: 1px solid rgba(255,77,106,0.15);
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+    }
+    .lab-header {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .lab-items { list-style: none; }
+    .lab-items li {
+      display: flex; gap: 0.65rem; align-items: flex-start;
+      color: var(--text); font-size: 0.88rem; padding: 0.3rem 0;
+    }
+    .lab-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      flex-shrink: 0; margin-top: 0.45rem;
+    }
+    .capstone {
+      background: linear-gradient(135deg, rgba(255,77,106,0.06), rgba(155,109,255,0.06));
+      border: 1px solid rgba(255,77,106,0.2); border-radius: 14px;
+      padding: 2rem; margin-top: 1rem;
+    }
+    .capstone-label {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+    }
+    .capstone h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .capstone p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+    .intensity-bar {
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-top: 0.75rem; padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .intensity-label { color: var(--muted); font-size: 0.75rem; }
+    .intensity-dots { display: flex; gap: 0.3rem; }
+    .i-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .i-dot.on { background: var(--accent); }
+    .i-dot.off { background: var(--surface2); border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 2rem;
+      text-align: center; color: var(--muted); font-size: 0.82rem;
+    }
+    footer a { color: #00d97e; text-decoration: none; }
+    @media (max-width: 640px) {
+      .track-intro { grid-template-columns: 1fr; }
+      nav { padding: 1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand">security<span>.</span>learn</a>
+  <a href="index.html" class="nav-back">← All Courses</a>
+</nav>
+
+<div class="hero">
+  <div class="level-badge">🔴 Advanced Track</div>
+  <h1>AI Security</h1>
+  <p class="hero-desc">The most in-demand security specialization right now. Less theory, more attack. Red team LLMs, break RAG pipelines, and exploit agentic systems using real tools.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">10</div><div class="stat-l">Weeks</div></div>
+    <div class="stat"><div class="stat-n">9</div><div class="stat-l">Modules</div></div>
+    <div class="stat"><div class="stat-n">~5h</div><div class="stat-l">Per Week</div></div>
+    <div class="stat"><div class="stat-n">30+</div><div class="stat-l">Red Team Labs</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="track-intro">
+    <div class="intro-item">
+      <div class="intro-label">Target Audience</div>
+      <div class="intro-val">Senior security professionals, ML engineers, red teamers, AppSec leads</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Prerequisites</div>
+      <div class="intro-val">Security fundamentals required. Python basics helpful. 8GB+ RAM recommended.</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Outcome</div>
+      <div class="intro-val">Run AI red team engagements. Build AI security programs. Speak to the board about LLM risk.</div>
+    </div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">01</div>
+      <div class="module-meta">
+        <div class="module-title">AI Attack Surface Overview</div>
+        <div class="module-theme">What's actually different about securing AI systems</div>
+      </div>
+      <div class="module-week">Week 1</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>The AI/ML system anatomy: training pipeline, model weights, inference API, and application layer — each a distinct attack surface</li>
+        <li>Where traditional AppSec ends and AI-specific threats begin — the gap in your existing tooling</li>
+        <li>OWASP Top 10 for LLM Applications — hands-on mapping to real architectures (not just reading the list)</li>
+        <li>MITRE ATLAS: the ATT&CK framework for ML — how adversary tactics translate to AI systems</li>
+        <li>Threat modeling an AI product end-to-end — walkthrough of a real production architecture</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Lab</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Map all applicable MITRE ATLAS techniques to a production LLM application architecture — document gaps and coverage</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">02</div>
+      <div class="module-meta">
+        <div class="module-title">Prompt Injection Attacks & Defenses</div>
+        <div class="module-theme">The #1 threat class in LLM applications</div>
+      </div>
+      <div class="module-week">Week 2</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Direct vs. indirect prompt injection — how they differ, how they're chained together</li>
+        <li>Jailbreaks: taxonomy of techniques, why they keep working, and the arms race dynamic</li>
+        <li>Prompt injection in agentic systems — tool use, code execution, browsing, and file system access attacks</li>
+        <li>Real-world prompt injection CVEs and incidents — what actually happened</li>
+        <li>Defense strategies: input validation, output filtering, sandboxing agents, privilege separation</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Execute 10 classified prompt injection techniques against a deployed test LLM application — document which bypasses succeed</li>
+          <li><span class="lab-dot"></span>Exploit an indirect prompt injection via a malicious document injected into a RAG pipeline</li>
+          <li><span class="lab-dot"></span>Build a prompt injection detection filter using a secondary LLM as a guard — then break it</li>
+          <li><span class="lab-dot"></span>Attack an LLM agent with tool-calling capabilities — then apply defense-in-depth and harden it</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">03</div>
+      <div class="module-meta">
+        <div class="module-title">LLM Data & Training Attacks</div>
+        <div class="module-theme">Attacking the model before it's even deployed</div>
+      </div>
+      <div class="module-week">Week 3</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Data poisoning: how training data gets weaponized — targeted vs. indiscriminate poisoning</li>
+        <li>Backdoor attacks: embedding hidden triggers in model behavior that survive fine-tuning</li>
+        <li>Training data extraction: techniques for pulling memorized private data out of a deployed model</li>
+        <li>Membership inference attacks: determining whether a specific data point was in the training set</li>
+        <li>Model supply chain: how compromised weights get distributed via HuggingFace and similar platforms</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Demonstrate training data extraction against a fine-tuned GPT-2 model — surface memorized examples</li>
+          <li><span class="lab-dot"></span>Use PickleScan to detect malicious serialized model files — understand how arbitrary code gets embedded</li>
+          <li><span class="lab-dot"></span>Analyze a known malicious HuggingFace model upload case — trace the attack from upload to execution</li>
+          <li><span class="lab-dot"></span>Perform a membership inference attack against a small locally-trained model</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">04</div>
+      <div class="module-meta">
+        <div class="module-title">Adversarial Machine Learning</div>
+        <div class="module-theme">Breaking model predictions in the real world</div>
+      </div>
+      <div class="module-week">Week 4</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Evasion attacks: adversarial examples in image and text classification — how small perturbations fool models confidently</li>
+        <li>Transferability: why adversarial examples crafted against one model often work against others</li>
+        <li>Physical-world adversarial attacks — autonomous vehicles, biometric bypass, stop sign attacks</li>
+        <li>White-box vs. black-box attack methodologies — FGSM, PGD, C&W, NES, SPSA</li>
+        <li>Adversarial robustness evaluation tooling and what "certified robustness" actually means</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Generate adversarial examples using the Adversarial Robustness Toolbox (ART) — white-box and black-box</li>
+          <li><span class="lab-dot"></span>Craft a text adversarial example to bypass a production content moderation classifier</li>
+          <li><span class="lab-dot"></span>Evaluate a production image model's robustness under both white-box and black-box attack conditions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">05</div>
+      <div class="module-meta">
+        <div class="module-title">RAG & Agentic System Security</div>
+        <div class="module-theme">The new attack surface: memory, tools, and autonomy</div>
+      </div>
+      <div class="module-week">Week 5</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>RAG architecture security: vector database poisoning, chunking attacks, document injection at retrieval time</li>
+        <li>Agentic system threat model: what changes when the model takes multi-step actions on your behalf</li>
+        <li>Tool use exploitation: code execution, file system access, API call abuse, SSRF via LLM</li>
+        <li>Memory and context window attacks — how long-context models introduce new persistence threats</li>
+        <li>Multi-agent trust boundaries and privilege escalation — when agents call agents</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Inject a malicious document into a RAG pipeline to hijack model responses for all downstream users</li>
+          <li><span class="lab-dot"></span>Exploit a tool-calling agent to achieve unauthorized file system access via indirect prompt injection</li>
+          <li><span class="lab-dot"></span>Build and attack a simple multi-agent workflow — demonstrate privilege escalation between agents</li>
+          <li><span class="lab-dot"></span>Implement defense using NeMo Guardrails or Guardrails AI — then attempt to bypass your own guardrails</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 6 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">06</div>
+      <div class="module-meta">
+        <div class="module-title">LLM API & Infrastructure Security</div>
+        <div class="module-theme">Traditional AppSec meets AI infrastructure</div>
+      </div>
+      <div class="module-week">Week 6</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>API security for LLM endpoints: rate limiting, authentication, prompt logging, response filtering</li>
+        <li>Model inference infrastructure exposure: GPU cluster misconfigs, model serving framework vulnerabilities</li>
+        <li>LLM-specific vulnerabilities: token smuggling, context window flooding, model DoS via adversarial inputs</li>
+        <li>PII and secrets in prompts and completions — what gets logged, what gets learned, what leaks</li>
+        <li>Multi-tenancy risks in shared LLM infrastructure — prompt isolation and context bleeding</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Fuzz an LLM API endpoint for injection vectors, information disclosure, and DoS conditions</li>
+          <li><span class="lab-dot"></span>Audit a LangChain/LlamaIndex application for security misconfigurations — tool permissions, chain design, output handling</li>
+          <li><span class="lab-dot"></span>Implement API-layer security controls from scratch: rate limiting, PII detection, structured logging</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 7 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">07</div>
+      <div class="module-meta">
+        <div class="module-title">AI Red Teaming</div>
+        <div class="module-theme">Structured offensive evaluation of AI systems</div>
+      </div>
+      <div class="module-week">Week 7–8</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>What AI red teaming is — how it differs from traditional penetration testing in scope, methodology, and reporting</li>
+        <li>Red team methodologies for LLMs: Microsoft, NIST, and Anthropic's published approaches — what they agree and disagree on</li>
+        <li>Automated red teaming tools: Garak, PyRIT, PromptBench — capabilities, limitations, and when to use each</li>
+        <li>Constructing a red team report for an AI product — severity rating AI findings without a standard CVSS</li>
+        <li>Responsible disclosure for AI vulnerabilities — the emerging norms and how they differ from CVE processes</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Run a full Garak evaluation against a local LLM via Ollama — execute all probe categories and triage findings</li>
+          <li><span class="lab-dot"></span>Execute a structured red team engagement against a sample chatbot application — full methodology from scoping to report</li>
+          <li><span class="lab-dot"></span>Use PyRIT (Python Risk Identification Toolkit) to automate multi-turn jailbreak attempts and measure success rates</li>
+          <li><span class="lab-dot"></span>Write a professional AI red team report with AI-specific severity ratings for your findings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 8 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">08</div>
+      <div class="module-meta">
+        <div class="module-title">AI Security in the Enterprise</div>
+        <div class="module-theme">Building and operating AI security programs</div>
+      </div>
+      <div class="module-week">Week 9</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>AI risk frameworks: NIST AI RMF and ISO 42001 — what they require and how to implement them practically</li>
+        <li>Security review process for AI features — a threat model template that actually gets used by engineers</li>
+        <li>Securing the AI development lifecycle (AI SDLC) — from training data governance to post-deployment monitoring</li>
+        <li>Vendor AI security assessments: the 20 questions you need to ask your LLM API provider</li>
+        <li>AI incident response: detection signals, containment strategies, and post-incident review for AI-specific events</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Build a complete AI feature threat model for a realistic product scenario using a structured template</li>
+          <li><span class="lab-dot"></span>Draft a vendor security questionnaire for a third-party LLM API — cover data handling, model isolation, abuse controls</li>
+          <li><span class="lab-dot"></span>Tabletop exercise: respond to a prompt injection attack discovered in a customer-facing product — full IR walkthrough</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 9 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">09</div>
+      <div class="module-meta">
+        <div class="module-title">Emerging Threats & Research Frontiers</div>
+        <div class="module-theme">Staying ahead of what's coming</div>
+      </div>
+      <div class="module-week">Week 10</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Multi-modal attacks: vision + language attack surfaces and how they expand the threat model</li>
+        <li>AI-powered offensive security: LLMs writing exploits, fuzzing code, running phishing campaigns at scale</li>
+        <li>Model extraction and IP theft — reconstructing proprietary models through API queries</li>
+        <li>Regulatory landscape: EU AI Act, NIST AI RMF updates, emerging liability frameworks</li>
+        <li>How to read, evaluate, and operationalize AI security research papers from academic and industry sources</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">⚔️ Labs</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Reproduce a recent AI security research finding from a 2024/2025 paper — replicate, validate, and assess real-world applicability</li>
+          <li><span class="lab-dot"></span>Evaluate a real-world AI product against all 10 items in the OWASP LLM Top 10 — produce a gap analysis</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPSTONE -->
+  <div class="capstone">
+    <div class="capstone-label">📦 Capstone Project</div>
+    <h3>End-to-End Red Team Engagement of a Complete LLM Application</h3>
+    <p>You'll conduct a full red team engagement against a complete LLM application: build the threat model, execute attacks across every covered vector (prompt injection, training attacks, infrastructure, RAG exploitation, and agentic abuse), write a findings report with AI-specific severity ratings, and deliver a remediation roadmap. This is a professional-grade deliverable you can reference in senior security roles and consulting engagements.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>Part of the <a href="index.html">security.learn</a> curriculum · Harshit Kochar · 2026</p>
+</footer>
+
+</body>
+</html>

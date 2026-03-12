@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Security · Intermediate Track</title>
+  <style>
+    :root {
+      --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235; --border: #1e2d45;
+      --accent: #f6c94e; --text: #e2e8f0; --muted: #7a8aa0;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2.5rem;
+      background: rgba(10,14,26,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { font-size: 1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-brand span { color: #00d97e; }
+    .nav-back {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--muted); text-decoration: none; font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text); }
+
+    .hero {
+      padding: 9rem 2rem 5rem; text-align: center; position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(246,201,78,0.08) 0%, transparent 60%);
+    }
+    .level-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(246,201,78,0.1); border: 1px solid rgba(246,201,78,0.3);
+      color: var(--accent); padding: 0.3rem 1rem; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; max-width: 750px;
+      margin: 0 auto 1.25rem;
+    }
+    .hero-desc { color: var(--muted); font-size: 1.05rem; max-width: 580px; margin: 0 auto 2.5rem; }
+    .hero-stats { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-n { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .stat-l { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+    .track-intro {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.75rem 2rem; margin-bottom: 3.5rem;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;
+    }
+    .intro-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+    .intro-val { font-weight: 600; font-size: 0.95rem; }
+
+    .module { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .module-header {
+      background: var(--surface); padding: 1.25rem 1.75rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .module-num {
+      width: 2.2rem; height: 2.2rem; border-radius: 8px;
+      background: rgba(246,201,78,0.12); border: 1px solid rgba(246,201,78,0.25);
+      color: var(--accent); font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .module-meta { flex: 1; }
+    .module-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.1rem; }
+    .module-theme { color: var(--muted); font-size: 0.82rem; }
+    .module-week {
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 0.2rem 0.65rem; border-radius: 6px;
+      color: var(--muted); font-size: 0.75rem; white-space: nowrap;
+    }
+    .module-body { padding: 1.5rem 1.75rem; }
+    .topics-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem;
+    }
+    .topics { list-style: none; margin-bottom: 1.5rem; }
+    .topics li {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      color: var(--text); font-size: 0.9rem; padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .topics li:last-child { border-bottom: none; }
+    .topics li::before { content: '—'; color: var(--muted); flex-shrink: 0; margin-top: 0.05rem; }
+    .lab-box {
+      background: rgba(246,201,78,0.04); border: 1px solid rgba(246,201,78,0.15);
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+    }
+    .lab-header {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .lab-items { list-style: none; }
+    .lab-items li {
+      display: flex; gap: 0.65rem; align-items: flex-start;
+      color: var(--text); font-size: 0.88rem; padding: 0.3rem 0;
+    }
+    .lab-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      flex-shrink: 0; margin-top: 0.45rem;
+    }
+    .theory-only {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.25rem;
+    }
+    .theory-note {
+      color: var(--muted); font-size: 0.82rem; font-style: italic;
+    }
+    .capstone {
+      background: linear-gradient(135deg, rgba(246,201,78,0.06), rgba(79,142,247,0.06));
+      border: 1px solid rgba(246,201,78,0.2); border-radius: 14px;
+      padding: 2rem; margin-top: 1rem;
+    }
+    .capstone-label {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+    }
+    .capstone h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .capstone p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    footer {
+      border-top: 1px solid var(--border); padding: 2rem;
+      text-align: center; color: var(--muted); font-size: 0.82rem;
+    }
+    footer a { color: #00d97e; text-decoration: none; }
+    @media (max-width: 640px) {
+      .track-intro { grid-template-columns: 1fr; }
+      nav { padding: 1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand">security<span>.</span>learn</a>
+  <a href="index.html" class="nav-back">← All Courses</a>
+</nav>
+
+<div class="hero">
+  <div class="level-badge">🟡 Intermediate Track</div>
+  <h1>Supply Chain Security</h1>
+  <p class="hero-desc">Master the attack vector behind SolarWinds, XZ Utils, and Log4Shell. Theory grounded in real cases — then hands-on exercises to break and defend real pipelines.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">10</div><div class="stat-l">Weeks</div></div>
+    <div class="stat"><div class="stat-n">8</div><div class="stat-l">Modules</div></div>
+    <div class="stat"><div class="stat-n">~4h</div><div class="stat-l">Per Week</div></div>
+    <div class="stat"><div class="stat-n">20+</div><div class="stat-l">Hands-On Exercises</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="track-intro">
+    <div class="intro-item">
+      <div class="intro-label">Target Audience</div>
+      <div class="intro-val">Security professionals, AppSec practitioners, developers with 1–3 years experience</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Prerequisites</div>
+      <div class="intro-val">Basic security fundamentals. Familiarity with CI/CD and package managers helpful.</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Outcome</div>
+      <div class="intro-val">Audit real pipelines. Generate SBOMs. Run a supply chain security program.</div>
+    </div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">01</div>
+      <div class="module-meta">
+        <div class="module-title">The Supply Chain Threat Landscape</div>
+        <div class="module-theme">Why this is the most dangerous attack vector right now</div>
+      </div>
+      <div class="module-week">Week 1</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>What is the software supply chain? A systems view — from source code to production runtime</li>
+        <li>Anatomy of major supply chain attacks: SolarWinds, XZ Utils, Log4Shell, 3CX — what happened and why it worked</li>
+        <li>Attack vectors mapped: dependency confusion, typosquatting, CI/CD compromise, insider threats, compromised maintainers</li>
+        <li>The SLSA framework: Supply Chain Levels for Software Artifacts — what it is and why it matters</li>
+        <li>NIST SP 800-161 and Executive Order 14028 — policy context for practitioners</li>
+      </ul>
+      <div class="theory-only">
+        <div class="theory-note">📖 Theory-focused module — the following exercises build directly on this threat landscape context in Modules 2–3.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">02</div>
+      <div class="module-meta">
+        <div class="module-title">Dependency & Package Security</div>
+        <div class="module-theme">Your dependencies are code you didn't write</div>
+      </div>
+      <div class="module-week">Week 2–3</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>How package registries work — npm, PyPI, Maven, RubyGems — and how attackers abuse them</li>
+        <li>Dependency confusion attacks — the mechanics of the Alex Birsan technique and variants</li>
+        <li>Typosquatting and malicious package injection — how packages get weaponized before you install them</li>
+        <li>Transitive dependencies: the hidden attack surface — you have more dependencies than you think</li>
+        <li>SBOMs (Software Bill of Materials) — generating, reading, and operationalizing them</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Generate a full SBOM for a real-world open-source project using Syft — inspect every dependency</li>
+          <li><span class="lab-dot"></span>Use Grype to scan for known CVEs in a containerized application and triage findings by severity</li>
+          <li><span class="lab-dot"></span>Simulate a dependency confusion attack in an isolated lab environment — understand the resolution order</li>
+          <li><span class="lab-dot"></span>Compare SBOM outputs across SPDX and CycloneDX formats — understand the tradeoffs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">03</div>
+      <div class="module-meta">
+        <div class="module-title">CI/CD Pipeline Security</div>
+        <div class="module-theme">Your build system is part of your attack surface</div>
+      </div>
+      <div class="module-week">Week 4–5</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>The pipeline as an attack vector: build poisoning — how a compromised step poisons all artifacts downstream</li>
+        <li>GitHub Actions security: secret exposure, third-party action risks, self-hosted runner abuse</li>
+        <li>Jenkins and GitLab CI/CD common misconfigurations and exploitation patterns</li>
+        <li>Artifact integrity: signing builds with Sigstore/Cosign — the mechanics of keyless signing</li>
+        <li>Provenance and build attestations — what they prove and how to generate them</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Audit a vulnerable GitHub Actions workflow — identify secret exposure, script injection, and excessive permissions</li>
+          <li><span class="lab-dot"></span>Set up Cosign to sign a container image and verify its signature end-to-end</li>
+          <li><span class="lab-dot"></span>Use StepSecurity's Harden-Runner to detect and alert on malicious GitHub Actions behavior</li>
+          <li><span class="lab-dot"></span>Build a secure pipeline with pinned action hashes, minimal permissions, and OIDC-based signing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">04</div>
+      <div class="module-meta">
+        <div class="module-title">Container & Infrastructure Supply Chain</div>
+        <div class="module-theme">From base image to runtime — every layer matters</div>
+      </div>
+      <div class="module-week">Week 6</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Container image supply chain: how base images, layers, and registries create trust chains — and break them</li>
+        <li>Dockerfile security best practices — what makes an image a supply chain risk</li>
+        <li>Registry security and image signing — Docker Content Trust, Notary, Cosign</li>
+        <li>Infrastructure-as-code supply chain risks: Terraform module sources, Helm chart registries</li>
+        <li>Kubernetes supply chain threats — admission control, image policies, runtime security</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Scan a Docker image with Trivy — triage OS-level and application-level vulnerabilities</li>
+          <li><span class="lab-dot"></span>Use <code>dive</code> to inspect image layers — locate secrets, bloated layers, and unnecessary files</li>
+          <li><span class="lab-dot"></span>Sign and verify a container image end-to-end using Notary/Cosign in a local registry</li>
+          <li><span class="lab-dot"></span>Review a scenario involving a malicious community Terraform module — identify the attack surface</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">05</div>
+      <div class="module-meta">
+        <div class="module-title">Open Source Risk Management</div>
+        <div class="module-theme">How to evaluate and govern what you bring in</div>
+      </div>
+      <div class="module-week">Week 7</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Evaluating open source health: maintainer activity, contributor diversity, CVE history, bus factor</li>
+        <li>OpenSSF Scorecard: automated security posture assessment for open source projects</li>
+        <li>License risk alongside security risk — why GPL vs MIT matters to your organization</li>
+        <li>Vendor and third-party software assessments — what to ask and what to verify</li>
+        <li>Creating an internal open source intake policy — the governance layer security teams forget</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Run OpenSSF Scorecard against 5 real open-source dependencies in your stack — compare scores</li>
+          <li><span class="lab-dot"></span>Use deps.dev and OSV.dev to research the full vulnerability history of a popular package</li>
+          <li><span class="lab-dot"></span>Draft an open source intake policy for a fictional company — define criteria, approval workflows, exceptions</li>
+          <li><span class="lab-dot"></span>Compare the security posture of two competing libraries serving the same function</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 6 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">06</div>
+      <div class="module-meta">
+        <div class="module-title">Threat Modeling for Supply Chains</div>
+        <div class="module-theme">Applying structured thinking to supply chain risk</div>
+      </div>
+      <div class="module-week">Week 8</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Supply chain-specific threat models — how they differ from traditional application threat models</li>
+        <li>Data flow diagrams for software pipelines — mapping trust boundaries across registries, builders, and deployers</li>
+        <li>STRIDE applied to CI/CD: Spoofing artifacts, Tampering with builds, Repudiation, Information disclosure, DoS, Elevation</li>
+        <li>Attack trees for supply chain scenarios — systematic enumeration of attacker paths</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Build a full threat model for a sample microservices application's CI/CD pipeline using STRIDE</li>
+          <li><span class="lab-dot"></span>Use OWASP Threat Dragon to document and visualize the pipeline threats as a DFD</li>
+          <li><span class="lab-dot"></span>Identify and risk-rank the top 5 threats in a given pipeline architecture — with mitigations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 7 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">07</div>
+      <div class="module-meta">
+        <div class="module-title">Detection & Response for Supply Chain Incidents</div>
+        <div class="module-theme">When prevention fails — how do you know and what do you do?</div>
+      </div>
+      <div class="module-week">Week 9</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Indicators of compromise specific to supply chain attacks — what to monitor, where to look</li>
+        <li>Log analysis for CI/CD and registry events — identifying anomalous pipeline behavior</li>
+        <li>Incident response playbooks for compromised dependencies — containment, eradication, recovery</li>
+        <li>Case study: Responding to a malicious npm package discovered in a production dependency</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🔬 Hands-On Exercises</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Analyze mock CI/CD logs to identify signs of pipeline compromise — timeline reconstruction</li>
+          <li><span class="lab-dot"></span>Tabletop exercise: your most-used internal library has been backdoored — walk through your response</li>
+          <li><span class="lab-dot"></span>Write a complete incident response runbook for a supply chain breach scenario</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 8 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">08</div>
+      <div class="module-meta">
+        <div class="module-title">Compliance, Governance & Industry Standards</div>
+        <div class="module-theme">Operating within regulatory and organizational frameworks</div>
+      </div>
+      <div class="module-week">Week 10</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Executive Order 14028 and its practical implications for software producers and vendors</li>
+        <li>SSDF (Secure Software Development Framework) — mapping your practices to NIST requirements</li>
+        <li>FedRAMP and SBOM requirements — what government procurement now demands</li>
+        <li>Building an internal supply chain security program from scratch — priorities, tooling, metrics</li>
+        <li>Communicating supply chain risk to engineering leadership and the board</li>
+      </ul>
+      <div class="theory-only">
+        <div class="theory-note">📖 Strategy-focused module — combines policy/governance theory with a program-building exercise.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPSTONE -->
+  <div class="capstone">
+    <div class="capstone-label">📦 Capstone Project</div>
+    <h3>Full Supply Chain Security Audit of a Real Open-Source Project</h3>
+    <p>You'll select a real open-source project and conduct a complete supply chain security audit: generate and analyze its SBOM, scan for known CVEs, audit its CI/CD pipeline configuration for security issues, evaluate its open source health via OpenSSF Scorecard, and produce a written risk report with prioritized remediation recommendations. A professional-grade portfolio deliverable.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>Part of the <a href="index.html">security.learn</a> curriculum · Harshit Kochar · 2026</p>
+</footer>
+
+</body>
+</html>

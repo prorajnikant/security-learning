@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Fundamentals → Product Security · Beginner Track</title>
+  <style>
+    :root {
+      --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235; --border: #1e2d45;
+      --accent: #00d97e; --text: #e2e8f0; --muted: #7a8aa0;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2.5rem;
+      background: rgba(10,14,26,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { font-size: 1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-brand span { color: var(--accent); }
+    .nav-back {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--muted); text-decoration: none; font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text); }
+
+    .hero {
+      padding: 9rem 2rem 5rem;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0,217,126,0.1) 0%, transparent 60%);
+    }
+    .level-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(0,217,126,0.1); border: 1px solid rgba(0,217,126,0.3);
+      color: var(--accent); padding: 0.3rem 1rem; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; max-width: 750px;
+      margin: 0 auto 1.25rem;
+    }
+    .hero-desc {
+      color: var(--muted); font-size: 1.05rem; max-width: 580px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-stats {
+      display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 0;
+    }
+    .stat { text-align: center; }
+    .stat-n { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .stat-l { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+    .track-intro {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.75rem 2rem; margin-bottom: 3.5rem;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;
+    }
+    .intro-item { }
+    .intro-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+    .intro-val { font-weight: 600; font-size: 0.95rem; }
+
+    .module {
+      margin-bottom: 2.5rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .module-header {
+      background: var(--surface);
+      padding: 1.25rem 1.75rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .module-num {
+      width: 2.2rem; height: 2.2rem; border-radius: 8px;
+      background: rgba(0,217,126,0.12); border: 1px solid rgba(0,217,126,0.25);
+      color: var(--accent); font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .module-meta { flex: 1; }
+    .module-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.1rem; }
+    .module-theme { color: var(--muted); font-size: 0.82rem; }
+    .module-week {
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 0.2rem 0.65rem; border-radius: 6px;
+      color: var(--muted); font-size: 0.75rem; white-space: nowrap;
+    }
+
+    .module-body { padding: 1.5rem 1.75rem; }
+
+    .topics-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem;
+    }
+    .topics { list-style: none; margin-bottom: 1.5rem; }
+    .topics li {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      color: var(--text); font-size: 0.9rem; padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .topics li:last-child { border-bottom: none; }
+    .topics li::before { content: '—'; color: var(--muted); flex-shrink: 0; margin-top: 0.05rem; }
+
+    .lab-box {
+      background: rgba(0,217,126,0.04); border: 1px solid rgba(0,217,126,0.15);
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+    }
+    .lab-header {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .lab-items { list-style: none; }
+    .lab-items li {
+      display: flex; gap: 0.65rem; align-items: flex-start;
+      color: var(--text); font-size: 0.88rem; padding: 0.3rem 0;
+    }
+    .lab-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      flex-shrink: 0; margin-top: 0.45rem;
+    }
+
+    .capstone {
+      background: linear-gradient(135deg, rgba(0,217,126,0.06), rgba(79,142,247,0.06));
+      border: 1px solid rgba(0,217,126,0.2); border-radius: 14px;
+      padding: 2rem; margin-top: 1rem;
+    }
+    .capstone-label {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+    }
+    .capstone h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .capstone p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 2rem;
+      text-align: center; color: var(--muted); font-size: 0.82rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .track-intro { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.25rem; }
+      nav { padding: 1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand">security<span>.</span>learn</a>
+  <a href="index.html" class="nav-back">← All Courses</a>
+</nav>
+
+<div class="hero">
+  <div class="level-badge">🟢 Beginner Track</div>
+  <h1>Security Fundamentals<br/>→ Product Security</h1>
+  <p class="hero-desc">Build the attack-and-defense mindset that employers actually want. Every module ends with a hands-on demo — no passive learning here.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">8</div><div class="stat-l">Weeks</div></div>
+    <div class="stat"><div class="stat-n">7</div><div class="stat-l">Modules</div></div>
+    <div class="stat"><div class="stat-n">~3h</div><div class="stat-l">Per Week</div></div>
+    <div class="stat"><div class="stat-n">15+</div><div class="stat-l">Hands-On Demos</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="track-intro">
+    <div class="intro-item">
+      <div class="intro-label">Target Audience</div>
+      <div class="intro-val">Career switchers, developers new to security, students</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Prerequisites</div>
+      <div class="intro-val">Basic terminal comfort. No prior security knowledge needed.</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-label">Outcome</div>
+      <div class="intro-val">Write your first vuln report. Ready for product security roles.</div>
+    </div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">01</div>
+      <div class="module-meta">
+        <div class="module-title">How Attackers Think</div>
+        <div class="module-theme">Offense-first mindset before defense</div>
+      </div>
+      <div class="module-week">Week 1</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>What is threat modeling? Why does it matter before you write a single line of defense?</li>
+        <li>The CIA Triad — not a definition to memorize, but a framework to apply</li>
+        <li>Attack surfaces: what is exposed, how attackers enumerate it, and why you need to think about this first</li>
+        <li>Reconnaissance: how attackers find targets using open-source intelligence (OSINT)</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Use Shodan and Google Dorks to find publicly exposed services for a fictional company</li>
+          <li><span class="lab-dot"></span>Map a full attack surface using only a company name as your starting point</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">02</div>
+      <div class="module-meta">
+        <div class="module-title">Web Security Essentials</div>
+        <div class="module-theme">The web is where most attacks happen</div>
+      </div>
+      <div class="module-week">Week 2–3</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>How HTTP works — headers, cookies, and sessions explained for security people</li>
+        <li>OWASP Top 10: the real-world attack playbook every developer and security person must know</li>
+        <li>Cross-Site Scripting (XSS) — what it is, how it's exploited, how it's chained into bigger attacks</li>
+        <li>SQL Injection — why trusting user input is the original sin of web security</li>
+        <li>Authentication vs. Authorization — where most modern applications fail</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demos</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Use DVWA (Damn Vulnerable Web App) to run your first reflected XSS attack</li>
+          <li><span class="lab-dot"></span>Exploit a basic SQL injection in a sandboxed environment — extract a password hash</li>
+          <li><span class="lab-dot"></span>Break a broken access control (IDOR) scenario — access another user's data</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">03</div>
+      <div class="module-meta">
+        <div class="module-title">Network Security Basics</div>
+        <div class="module-theme">Understanding what travels across the wire</div>
+      </div>
+      <div class="module-week">Week 4</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>TCP/IP fundamentals — what security engineers actually need to know (not a CCNA course)</li>
+        <li>DNS and TLS — why they matter for security and how both can be abused</li>
+        <li>Common network attacks: MITM, DNS spoofing, port scanning — concepts and real patterns</li>
+        <li>Firewalls, VPNs, and network segmentation — conceptual grounding for security architecture</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Use Wireshark to capture live traffic — see what's visible in HTTP vs. HTTPS side-by-side</li>
+          <li><span class="lab-dot"></span>Run an nmap scan on a lab network to enumerate open ports and identify services</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">04</div>
+      <div class="module-meta">
+        <div class="module-title">Secure Coding Principles</div>
+        <div class="module-theme">Security starts at the keyboard</div>
+      </div>
+      <div class="module-week">Week 5</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Input validation and output encoding — the two rules that prevent most injection attacks</li>
+        <li>Secrets management — why hardcoded credentials are a breach waiting to happen</li>
+        <li>Dependency security: how your packages can get you hacked (and how to check)</li>
+        <li>The principle of least privilege in code — why your app shouldn't run as root</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Scan a sample Node.js and Python project with <code>npm audit</code> / <code>pip-audit</code> and triage findings</li>
+          <li><span class="lab-dot"></span>Use Semgrep (free tier) to find security bugs in a real open-source codebase</li>
+          <li><span class="lab-dot"></span>Run TruffleHog against a GitHub repo to surface hardcoded secrets and credentials</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">05</div>
+      <div class="module-meta">
+        <div class="module-title">Identity & Access Management</div>
+        <div class="module-theme">Who are you, and what can you do?</div>
+      </div>
+      <div class="module-week">Week 6</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>Authentication methods: passwords, MFA, SSO, OAuth 2.0 — how they work and where they break</li>
+        <li>JWT tokens — structure, signing, and the misconfigurations that lead to account takeover</li>
+        <li>Role-Based Access Control (RBAC) explained with real application examples</li>
+        <li>Common IAM misconfigurations that have led to real breaches</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Decode, inspect, and tamper with a JWT using jwt.io — understand alg:none and key confusion</li>
+          <li><span class="lab-dot"></span>Walk through a real CVE involving a broken OAuth flow — trace the vulnerability step by step</li>
+          <li><span class="lab-dot"></span>Set up MFA on a test application and analyze the TOTP flow</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 6 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">06</div>
+      <div class="module-meta">
+        <div class="module-title">Security in the SDLC</div>
+        <div class="module-theme">From code to production — where security lives</div>
+      </div>
+      <div class="module-week">Week 7</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>What is a Secure SDLC (SSDLC)? Where security fits into each phase of development</li>
+        <li>Threat modeling a simple feature end-to-end using the STRIDE framework</li>
+        <li>Security code review — what to look for and how to structure your review</li>
+        <li>Bug bounty programs: how to read a scope, identify attack surface, and find low-hanging fruit</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Run a complete STRIDE threat model on a simple login feature — document threats and mitigations</li>
+          <li><span class="lab-dot"></span>Perform a beginner-level security review on a real open-source pull request</li>
+          <li><span class="lab-dot"></span>Explore HackerOne Hacktivity — read and break down 3 real public bug reports</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 7 -->
+  <div class="module">
+    <div class="module-header">
+      <div class="module-num">07</div>
+      <div class="module-meta">
+        <div class="module-title">Introduction to Product Security</div>
+        <div class="module-theme">Connecting everything to the job</div>
+      </div>
+      <div class="module-week">Week 8</div>
+    </div>
+    <div class="module-body">
+      <div class="topics-label">Topics Covered</div>
+      <ul class="topics">
+        <li>What does a product security engineer actually do day-to-day?</li>
+        <li>Security reviews, penetration testing scoping, and how to work effectively with developers</li>
+        <li>Writing security requirements and acceptance criteria that developers can act on</li>
+        <li>Building a security portfolio — your first professional bug report write-up</li>
+      </ul>
+      <div class="lab-box">
+        <div class="lab-header">🛠 Practical Demo</div>
+        <ul class="lab-items">
+          <li><span class="lab-dot"></span>Write a complete mock vulnerability report for a bug you found earlier in this course</li>
+          <li><span class="lab-dot"></span>Review a real-world bug bounty disclosure and deconstruct all its components</li>
+          <li><span class="lab-dot"></span>Set up your personal security lab environment using TryHackMe or HackTheBox beginner rooms</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPSTONE -->
+  <div class="capstone">
+    <div class="capstone-label">📦 Capstone Project</div>
+    <h3>End-to-End Web Application Security Assessment</h3>
+    <p>You'll perform a full security assessment of a deliberately vulnerable web application — identifying vulnerabilities across the OWASP Top 10, documenting your findings in a professional report format, and presenting remediation recommendations. This becomes a portfolio piece you can reference in job applications and interviews.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>Part of the <a href="index.html">security.learn</a> curriculum · Harshit Kochar · 2026</p>
+</footer>
+
+</body>
+</html>
